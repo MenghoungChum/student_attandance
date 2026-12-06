@@ -1,0 +1,11 @@
+.stat-mini {
+    padding: 0.5rem;
+}
+
+.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.badge {
+    font-weight: 600;
+}
