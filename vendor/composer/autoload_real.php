@@ -22,8 +22,6 @@ class ComposerAutoloaderInit55c939838b975c989dfb0fa351923baf
             return self::$loader;
         }
 
-        require __DIR__ . '/platform_check.php';
-
         spl_autoload_register(array('ComposerAutoloaderInit55c939838b975c989dfb0fa351923baf', 'loadClassLoader'), true, true);
         self::$loader = $loader = new \Composer\Autoload\ClassLoader(\dirname(__DIR__));
         spl_autoload_unregister(array('ComposerAutoloaderInit55c939838b975c989dfb0fa351923baf', 'loadClassLoader'));

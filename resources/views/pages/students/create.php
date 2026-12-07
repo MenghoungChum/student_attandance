@@ -8,9 +8,38 @@
     </a>
 </div>
 
-<div class="card border-0 shadow-sm">
+<div class="card border-0 shadow-sm mb-3">
     <div class="card-body">
-        <form method="POST" action="<?= url('/students') ?>" class="needs-validation" novalidate>
+        <h5 class="card-title">Import Students from Excel</h5>
+        <form method="POST" action="<?= url('/students/import') ?>" enctype="multipart/form-data" class="needs-validation">
+            <?= csrf_field() ?>
+            
+            <div class="mb-3">
+                <label for="excel_file" class="form-label">Select Excel/CSV File</label>
+                <input type="file" class="form-control" id="excel_file" name="excel_file" accept=".xls,.xlsx,.csv" required>
+                <div class="invalid-feedback">Please select a file</div>
+            </div>
+            
+            <div class="mb-3">
+                <p class="text-muted small">
+                    Expected format: First column should contain student names.<br>
+                    Duplicate names will be skipped.
+                </p>
+            </div>
+            
+            <div class="d-flex justify-content-end gap-2">
+                <a href="<?= url('/students') ?>" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-import me-2"></i>
+                    Import Students
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Student form remains below -->
+<form method="POST" action="<?= url('/students') ?>" class="needs-validation" novalidate>
             <?= csrf_field() ?>
             
             <div class="mb-3">
@@ -31,5 +60,3 @@
                 </button>
             </div>
         </form>
-    </div>
-</div>

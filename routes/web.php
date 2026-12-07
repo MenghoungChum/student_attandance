@@ -41,6 +41,7 @@ $routes = [
         '/reports/export' => [ReportController::class, 'exportCsv'],
     ],
     'POST' => [
+        '/students/import' => [StudentController::class, 'import'],
         '/students' => [StudentController::class, 'store'],
         '/students/{id}' => [StudentController::class, 'update'],
         '/students/{id}/delete' => [StudentController::class, 'destroy'],

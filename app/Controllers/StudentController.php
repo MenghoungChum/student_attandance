@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Helpers\ValidationHelper;
 use App\Services\StudentService;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class StudentController
 {
@@ -50,6 +51,68 @@ class StudentController
 
         $this->studentService->create(['student_name' => $name]);
         ResponseHelper::redirectWithSuccess('/students', 'Student created successfully');
+    }
+
+    public function import(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            ResponseHelper::backWithErrors(['Please use the Excel import form'], []);
+        }
+
+        if (!isset($_FILES['excel_file']) || $_FILES['excel_file']['error'] !== UPLOAD_ERR_OK) {
+            ResponseHelper::backWithErrors(['No file uploaded'], []);
+        }
+
+        $file = $_FILES['excel_file'];
+        $tempPath = $file['tmp_name'];
+        $fileName = $file['name'];
+
+        if (!in_array(strtolower(pathinfo($fileName, PATHINFO_EXTENSION)), ['xls', 'xlsx', 'csv'])) {
+            ResponseHelper::backWithErrors(['Invalid file format. Please upload xls, xlsx, or csv'], []);
+        }
+
+        try {
+            $spreadsheet = IOFactory::load($tempPath);
+            $worksheet = $spreadsheet->getActiveSheet();
+
+            $rows = $worksheet->toArray(null, true, true, true);
+            $imported = 0;
+            $errors = [];
+            $existingStudents = [];
+
+            foreach ($rows as $rowIndex => $row) {
+                $studentName = trim($row[1] ?? '');
+
+                if ($studentName === '') {
+                    continue;
+                }
+
+                if (!isset($existingStudents[$studentName])) {
+                    $exists = $this->studentService->exists($studentName);
+                    $existingStudents[$studentName] = $exists;
+                }
+
+                if ($existingStudents[$studentName]) {
+                    $errors[] = "Student '{$studentName}' already exists, skipping";
+                    continue;
+                }
+
+                $this->studentService->create(['student_name' => $studentName]);
+                $imported++;
+            }
+
+            if ($imported > 0) {
+                $_SESSION['success'] = "Imported {$imported} student(s) successfully";
+            }
+            if (!empty($errors)) {
+                $_SESSION['errors'] = array_merge($_SESSION['errors'] ?? [], $errors);
+            }
+
+            header('Location: ' . url('/students'));
+            exit;
+        } catch (\Exception $e) {
+            ResponseHelper::backWithErrors(['Error processing file: ' . $e->getMessage()], []);
+        }
     }
 
     public function edit(int $id): void
