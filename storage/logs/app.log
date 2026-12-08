@@ -1,0 +1,1 @@
+[2026-12-08 00:13:20] PDOException: SQLSTATE[HY000] [2002] php_network_getaddresses: getaddrinfo for sql106.infinityfree.com failed: No such host is known. 
