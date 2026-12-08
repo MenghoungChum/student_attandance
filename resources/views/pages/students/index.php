@@ -48,14 +48,17 @@
                     <table class="table table-hover mb-0">
                         <thead class="table-light">
                             <tr>
+                                <th>#</th>
                                 <th>Name</th>
                                 <th>Created</th>
                                 <th class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
+                            <?php $rowNo = $pagination['from'] ?? 1; ?>
                             <?php foreach ($students as $student): ?>
                                 <tr>
+                                    <td><?= $rowNo++ ?></td>
                                     <td>
                                         <strong><?= htmlspecialchars($student->studentName) ?></strong>
                                     </td>

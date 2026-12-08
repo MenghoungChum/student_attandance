@@ -8,11 +8,30 @@ use App\Helpers\ResponseHelper;
 use App\Helpers\ValidationHelper;
 use App\Services\StudentService;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Reader\Csv as CsvReader;
 
 class StudentController
 {
     public function __construct(private StudentService $studentService)
     {
+    }
+
+    private function detectCsvDelimiter(string $path): string
+    {
+        $handle = fopen($path, 'r');
+        if ($handle === false) {
+            return ',';
+        }
+        $line = fgets($handle) ?: '';
+        fclose($handle);
+
+        foreach ([',', ';', "\t"] as $delimiter) {
+            if (str_contains($line, $delimiter)) {
+                return $delimiter;
+            }
+        }
+
+        return ',';
     }
 
     public function index(): void
@@ -66,24 +85,36 @@ class StudentController
         $file = $_FILES['excel_file'];
         $tempPath = $file['tmp_name'];
         $fileName = $file['name'];
+        $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
-        if (!in_array(strtolower(pathinfo($fileName, PATHINFO_EXTENSION)), ['xls', 'xlsx', 'csv'])) {
+        if (!in_array($extension, ['xls', 'xlsx', 'csv'])) {
             ResponseHelper::backWithErrors(['Invalid file format. Please upload xls, xlsx, or csv'], []);
         }
 
         try {
-            $spreadsheet = IOFactory::load($tempPath);
+            if ($extension === 'csv') {
+                $reader = new CsvReader();
+                $reader->setDelimiter($this->detectCsvDelimiter($tempPath));
+                $spreadsheet = $reader->load($tempPath);
+            } else {
+                $spreadsheet = IOFactory::load($tempPath);
+            }
             $worksheet = $spreadsheet->getActiveSheet();
 
             $rows = $worksheet->toArray(null, true, true, true);
             $imported = 0;
             $errors = [];
             $existingStudents = [];
+            $headerKeywords = ['ឈ្មោះសិស្ស', 'student_name', 'student name', 'name'];
 
             foreach ($rows as $rowIndex => $row) {
-                $studentName = trim($row[1] ?? '');
+                $studentName = trim((string)($row['A'] ?? ''));
 
                 if ($studentName === '') {
+                    continue;
+                }
+
+                if ($rowIndex === 1 && in_array(mb_strtolower($studentName), $headerKeywords, true)) {
                     continue;
                 }
 

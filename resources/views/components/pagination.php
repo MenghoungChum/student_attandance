@@ -1,3 +1,9 @@
+<?php
+$searchQuery = '';
+if (!empty($search ?? '')) {
+    $searchQuery = '&search=' . urlencode((string)$search);
+}
+?>
 <?php if (($pagination['last_page'] ?? 1) > 1): ?>
 <nav aria-label="Pagination">
     <ul class="pagination justify-content-center">
